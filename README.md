@@ -1,146 +1,437 @@
-# ANTAQ_TG — Análise da Eficiência Operacional em Portos Brasileiros
+<div align="center">
 
-Códigos em Python usados no Trabalho de Graduação (FATEC São José dos Campos, curso de Logística) que deu origem ao artigo:
+# ⚓ ANTAQ_TG
 
-> **Análise da Eficiência Operacional em Portos Brasileiros**
-> *Analysis of Operational Efficiency in Brazilian Harbour*
-> Revista Ciências Exatas, v. 30, n. 2, 2024 — Universidade de Taubaté (ISSN 1516-2893)
-> Apresentado oralmente no Congresso **CIMATECH 2024** da Fatec São José dos Campos (12/12/2024).
->
-> 📄 Artigo: <https://periodicos.unitau.br/exatas/article/view/3908/2409>
-> 🔗 DOI: [10.69609/1516-2893.2024.v30.n2.a3908](https://doi.org/10.69609/1516-2893.2024.v30.n2.a3908)
+### Análise da Eficiência Operacional em Portos Brasileiros
 
----
+*Como dados públicos da ANTAQ, Python e Análise Envoltória de Dados (DEA) revelam quais terminais movimentam soja com mais eficiência no Brasil*
 
-## Sobre o projeto
+<br>
 
-A eficiência dos portos afeta diretamente o custo final dos produtos exportados e, por consequência, a competitividade do país. Este projeto:
+[![Artigo](https://img.shields.io/badge/Artigo-Revista%20Ci%C3%AAncias%20Exatas-1f4e8c?style=for-the-badge&logo=readthedocs&logoColor=white)](https://periodicos.unitau.br/exatas/article/view/3908/2409)
+[![DOI](https://img.shields.io/badge/DOI-10.69609%2F1516--2893.2024.v30.n2.a3908-0a7bbb?style=for-the-badge)](https://doi.org/10.69609/1516-2893.2024.v30.n2.a3908)
+[![CIMATECH 2024](https://img.shields.io/badge/CIMATECH-2024-e07a1f?style=for-the-badge)](https://periodicos.unitau.br/exatas/article/view/3908)
 
-1. **Coleta e integra** as bases públicas do *Estatístico Aquaviário* da ANTAQ (Agência Nacional de Transportes Aquaviários), que somam mais de 3 milhões de linhas por ano;
-2. **Calcula indicadores operacionais** dos navios no porto (tempos de espera e de operação, prancha média em t/h);
-3. **Prepara os dados para a Análise Envoltória de Dados (DEA)**, comparando os terminais que movimentam **soja** (mercadoria `1201`);
-4. Alimenta os **dashboards em Power BI** usados na análise.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![R](https://img.shields.io/badge/R-276DC3?style=flat-square&logo=r&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?style=flat-square&logo=powerbi&logoColor=black)
+![Dados abertos](https://img.shields.io/badge/Dados-ANTAQ-2e8b57?style=flat-square)
 
-### Fluxo do trabalho
+<br>
 
-```
-ANTAQ (Atracacao.txt + Carga.txt)
-        │
-        ▼
-Python / Pandas ── limpeza, cruzamento por IDAtracacao, cálculo de indicadores
-        │
-        ├──► CSV para Power BI (dashboards de movimentação, esperas e prancha)
-        │
-        └──► Ranking por terminal (input/outputs) ──► Modelo DEA (executado em R)
-```
+**FATEC São José dos Campos · Tecnologia em Logística**
+
+</div>
 
 ---
 
-## Estrutura do repositório
+## 📑 Sumário
 
-| Pasta / arquivo | O que faz |
+1. [Em uma frase](#-em-uma-frase)
+2. [Por que isso importa?](#-por-que-isso-importa)
+3. [Conceitos em 2 minutos](#-conceitos-em-2-minutos)
+4. [Como o projeto funciona](#%EF%B8%8F-como-o-projeto-funciona)
+5. [Estrutura do repositório](#-estrutura-do-reposit%C3%B3rio)
+6. [Passo a passo para executar](#-passo-a-passo-para-executar)
+7. [Resultados](#-resultados)
+8. [Autores](#-autores)
+9. [Como citar](#-como-citar)
+
+---
+
+## 💡 Em uma frase
+
+> Baixamos os dados de **todas as atracações e cargas** dos portos brasileiros, cruzamos as duas bases com Python e usamos o método **DEA** para responder:
+> **_quais terminais de soja tiram mais resultado da infraestrutura que têm?_**
+
+---
+
+## 🌎 Por que isso importa?
+
+<table>
+<tr>
+<td width="33%" align="center">
+
+### 🚢
+**Portos lentos encarecem tudo**
+
+Cada hora de espera de um navio vira custo — e esse custo chega ao preço final do produto exportado.
+
+</td>
+<td width="33%" align="center">
+
+### 🌱
+**A soja é estratégica**
+
+É um dos principais produtos de exportação do Brasil e depende diretamente da eficiência portuária.
+
+</td>
+<td width="33%" align="center">
+
+### 📊
+**Medir é o primeiro passo**
+
+Sem indicadores comparáveis, não dá para saber onde estão os gargalos nem onde investir.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🎓 Conceitos em 2 minutos
+
+<details open>
+<summary><b>🧮 O que é DEA (Análise Envoltória de Dados)?</b></summary>
+
+<br>
+
+É um método que compara **unidades parecidas** (aqui, terminais portuários) e mede o quanto cada uma consegue **transformar recursos em resultados**.
+
+```mermaid
+flowchart LR
+    I["🏗️ <b>INPUT</b><br/>Berços utilizados"] --> D(("⚓ Terminal<br/>(DMU)"))
+    D --> O1["📦 <b>OUTPUT</b><br/>Toneladas movimentadas"]
+    D --> O2["🚢 <b>OUTPUT</b><br/>Número de atracações"]
+
+    style I fill:#fde2e2,stroke:#c0392b,color:#000
+    style D fill:#dbe9f6,stroke:#1f4e8c,color:#000
+    style O1 fill:#dff3e4,stroke:#2e8b57,color:#000
+    style O2 fill:#dff3e4,stroke:#2e8b57,color:#000
+```
+
+- Quem produz **mais com menos** fica na **fronteira de eficiência** e recebe nota **100%**.
+- Os demais recebem uma nota proporcional à distância até essa fronteira.
+- **Vantagem:** considera várias entradas e saídas ao mesmo tempo, sem precisar definir pesos manualmente.
+
+</details>
+
+<details>
+<summary><b>📖 Glossário rápido</b></summary>
+
+<br>
+
+| Termo | Significado |
 |---|---|
-| [`v1_Data Analysis - ANTAQ/ANTAQ.py`](v1_Data%20Analysis%20-%20ANTAQ/ANTAQ.py) | **Versão 1 – análise geral.** Lê os arquivos de atracação e carga de um ano, calcula os tempos do navio no porto e a prancha operacional e exporta um CSV consolidado para o Power BI. |
-| [`v2_ANTAQ - Movement Analysis/Main.py`](v2_ANTAQ%20-%20Movement%20Analysis/Main.py) | **Versão 2 – ponto de entrada.** Pergunta o ano (2010 até o atual), baixa os `.zip` diretamente do site da ANTAQ, extrai os `.txt` para `tmp/` e chama o processamento. Reaproveita os arquivos já baixados quando o ano não é o atual. |
-| [`v2_ANTAQ - Movement Analysis/Data_Process.py`](v2_ANTAQ%20-%20Movement%20Analysis/Data_Process.py) | **Versão 2 – processamento para a DEA.** Filtra a soja (`CDMercadoria == 1201`), cruza carga e atracação e gera, por terminal de origem, o ranking com as variáveis do modelo. Salva `Rank de <ano>.csv`. |
+| **ANTAQ** | Agência Nacional de Transportes Aquaviários — publica os dados abertos usados aqui |
+| **Atracação** | Cada vez que um navio para em um berço para operar |
+| **Berço** | Local do cais onde o navio encosta para carregar/descarregar |
+| **DMU** | *Decision Making Unit* — a unidade avaliada pela DEA (aqui, o terminal) |
+| **Prancha** | Velocidade de operação: toneladas movimentadas ÷ horas de operação (t/h) |
+| **Granel sólido** | Carga sem embalagem, como soja, milho e minério |
+| **`1201`** | Código da mercadoria **soja** na base da ANTAQ |
 
-### Indicadores calculados (v1)
+</details>
 
-Todos em horas, a partir das datas de cada atracação:
+<details>
+<summary><b>⏱️ A vida de um navio no porto</b></summary>
 
-| Indicador | Cálculo |
-|---|---|
-| `Espera_Atracação` | Data Atracação − Data Chegada |
-| `Espera_Operação` | Data Início Operação − Data Atracação |
-| `Operação` | Data Término Operação − Data Início Operação |
-| `Espera_Desatracação` | Data Desatracação − Data Término Operação |
-| `t/h` (prancha) | Peso bruto da carga ÷ tempo de operação |
+<br>
 
-### Variáveis da DEA (v2)
+A ANTAQ registra cinco momentos de cada atracação. Os intervalos entre eles viram os indicadores calculados pelo projeto:
 
-Cada terminal (código `Origem` da ANTAQ, ex.: `BRRO013`) é uma DMU.
+```mermaid
+flowchart LR
+    A([🛳️ Chegada]) -- "⏳ Espera_Atracação" --> B([⚓ Atracação])
+    B -- "⏳ Espera_Operação" --> C([▶️ Início da operação])
+    C -- "⚙️ Operação" --> D([⏹️ Fim da operação])
+    D -- "⏳ Espera_Desatracação" --> E([🚀 Desatracação])
+```
 
-| Tipo | Variável | Coluna gerada |
+> 💡 **Prancha (t/h)** = peso bruto da carga ÷ tempo de `Operação`. Quanto maior, mais rápido o terminal trabalha.
+
+</details>
+
+---
+
+## ⚙️ Como o projeto funciona
+
+```mermaid
+flowchart TD
+    subgraph S1["1️⃣ Coleta"]
+        A1[("🌐 Portal ANTAQ<br/>Estatístico Aquaviário")]
+        A2["📄 Atracacao.txt<br/><i>quando, onde, quanto tempo</i>"]
+        A3["📄 Carga.txt<br/><i>o quê, quanto, para onde</i>"]
+        A1 --> A2
+        A1 --> A3
+    end
+
+    subgraph S2["2️⃣ Tratamento — Python"]
+        B1["🔗 Cruzamento pelo <b>IDAtracacao</b>"]
+        B2["🧹 Limpeza e cálculo<br/>de indicadores"]
+        B1 --> B2
+    end
+
+    subgraph S3["3️⃣ Análise"]
+        C1["📊 Power BI<br/>dashboards"]
+        C2["🧮 R<br/>modelo DEA"]
+    end
+
+    A2 --> B1
+    A3 --> B1
+    B2 -- "v1 · CSV consolidado" --> C1
+    B2 -- "v2 · ranking por terminal" --> C2
+    C2 --> R["🏆 Ranking de eficiência"]
+
+    style S1 fill:#eef5fc,stroke:#1f4e8c
+    style S2 fill:#fff6e5,stroke:#e07a1f
+    style S3 fill:#eaf7ee,stroke:#2e8b57
+    style R fill:#fff3b0,stroke:#b8860b,color:#000
+```
+
+### 🔗 Como as duas bases se conectam
+
+```mermaid
+erDiagram
+    ATRACACAO ||--o{ CARGA : "IDAtracacao"
+    ATRACACAO {
+        int IDAtracacao PK
+        string IDBerco
+        datetime Data_Chegada
+        datetime Data_Atracacao
+        datetime Data_Inicio_Operacao
+        datetime Data_Termino_Operacao
+        datetime Data_Desatracacao
+    }
+    CARGA {
+        int IDAtracacao FK
+        string CDMercadoria
+        string Origem
+        float VLPesoCargaBruta
+        string Natureza_da_Carga
+        string Sentido
+    }
+```
+
+Uma atracação pode ter **várias cargas**. O campo `IDAtracacao` é a "chave" que liga o navio ao que ele carregou.
+
+---
+
+## 📂 Estrutura do repositório
+
+```
+ANTAQ_TG/
+├── 📁 v1_Data Analysis - ANTAQ/
+│   └── 🐍 ANTAQ.py              → análise geral + CSV para o Power BI
+│
+├── 📁 v2_ANTAQ - Movement Analysis/
+│   ├── 🐍 Main.py               → escolhe o ano, baixa e extrai os dados
+│   └── 🐍 Data_Process.py       → filtra soja e monta o ranking para a DEA
+│
+└── 📘 README.md
+```
+
+<table>
+<tr>
+<th width="50%">🔵 Versão 1 — Visão geral</th>
+<th width="50%">🟢 Versão 2 — Foco na DEA</th>
+</tr>
+<tr>
+<td valign="top">
+
+**Objetivo:** gerar a base dos dashboards.
+
+**O que faz:**
+1. Lê atracações e cargas de um ano
+2. Remove registros sem datas
+3. Calcula os 4 tempos do navio no porto
+4. Calcula a prancha (t/h)
+5. Exporta `<ano>ANTAQ.csv`
+
+**Arquivo de entrada:** CSV baixado manualmente
+
+</td>
+<td valign="top">
+
+**Objetivo:** gerar a entrada do modelo DEA.
+
+**O que faz:**
+1. Pergunta o ano (2010 → atual)
+2. Baixa e descompacta os dados da ANTAQ
+3. Filtra apenas **soja** (`1201`)
+4. Agrupa por terminal de origem
+5. Exporta `Rank de <ano>.csv`
+
+**Arquivo de entrada:** baixado automaticamente ✨
+
+</td>
+</tr>
+</table>
+
+### 📋 O que sai de cada versão
+
+<details>
+<summary><b>v1 → <code>&lt;ano&gt;ANTAQ.csv</code></b></summary>
+
+<br>
+
+| Coluna | Descrição | Unidade |
 |---|---|---|
-| Input | Quantidade de berços utilizados | `IDBerco_Qtd` |
-| Output | Total de carga bruta movimentada (t) | `VLPesoCargaBruta_Total` |
-| Output | Quantidade de atracações | `Atracacao_Qtd` |
+| `Espera_Atracação` | Chegada → Atracação | horas |
+| `Espera_Operação` | Atracação → Início da operação | horas |
+| `Operação` | Início → Término da operação | horas |
+| `Espera_Desatracação` | Término da operação → Desatracação | horas |
+| `t/h` | Prancha operacional | toneladas/hora |
+| `VLPesoCargaBruta` | Peso bruto da carga | toneladas |
+| `Complexo Portuário`, `Terminal`, `Natureza da Carga`, `Sentido`, `Mes`, `Ano`... | Dimensões para filtros no Power BI | — |
 
-O modelo DEA foi executado em **R** a partir desse CSV (o script R não faz parte deste repositório).
+</details>
+
+<details>
+<summary><b>v2 → <code>Rank de &lt;ano&gt;.csv</code></b></summary>
+
+<br>
+
+| Coluna | Papel na DEA | Descrição |
+|---|---|---|
+| `Origem` | 🏷️ DMU | Código do terminal (ex.: `BRRO013`) |
+| `IDBerco_Qtd` | 🔴 Input | Quantidade de berços distintos utilizados |
+| `VLPesoCargaBruta_Total` | 🟢 Output | Total de soja movimentada (t) |
+| `Atracacao_Qtd` | 🟢 Output | Quantidade de atracações |
+
+> O modelo DEA foi executado em **R** a partir desse arquivo (o script R não está neste repositório).
+
+</details>
 
 ---
 
-## Como executar
+## 🚀 Passo a passo para executar
 
-### Requisitos
-
-- Python 3.9 ou superior
-- Bibliotecas: `pandas`, `numpy`, `requests`
+### 1. Prepare o ambiente
 
 ```bash
+git clone https://github.com/Brunodomin76/ANTAQ_TG.git
+cd ANTAQ_TG
 pip install pandas numpy requests
 ```
 
-### Versão 2 (recomendada — baixa os dados sozinha)
+### 2. Escolha a versão
+
+<details open>
+<summary><b>🟢 Versão 2 (recomendada — baixa os dados sozinha)</b></summary>
+
+<br>
 
 ```bash
 cd "v2_ANTAQ - Movement Analysis"
 python Main.py
 ```
 
-Digite o ano desejado quando solicitado. O ranking é salvo como `Rank de <ano>.csv` na mesma pasta do script.
+O programa vai perguntar o ano:
 
-### Versão 1
-
-1. Baixe no [Estatístico Aquaviário da ANTAQ](https://web3.antaq.gov.br/ea/sense/download.html) os arquivos de **Atracação** e **Carga** do ano desejado e salve-os como `<ano>atracacao.csv` e `<ano>carga.csv`.
-2. No início de `ANTAQ.py`, ajuste as variáveis `ANTAQ` (pasta dos arquivos) e `ANO`.
-3. Execute:
-
-```bash
-python "v1_Data Analysis - ANTAQ/ANTAQ.py"
+```text
+Selecione um ano entre 2010 e o ano atual:
+...
+Digite o ano selecionado: 2023
+Baixando https://web3.antaq.gov.br/ea/txt/2023Carga.zip para tmp/file1.zip...
+Extraindo arquivos TXT de tmp/file1.zip...
+...
+Ranking de Origens:
+...
+Ranking salvo em: .../Rank de 2023.csv
 ```
 
-A saída `<ano>ANTAQ.csv` (separador `;`, decimal `,`) pode ser importada diretamente no Power BI.
+> 💾 Os arquivos baixados ficam em `tmp/`. Se você rodar de novo para um ano anterior ao atual, eles são reaproveitados — sem novo download.
+
+</details>
+
+<details>
+<summary><b>🔵 Versão 1 (dados baixados manualmente)</b></summary>
+
+<br>
+
+1. Acesse o [Estatístico Aquaviário da ANTAQ](https://web3.antaq.gov.br/ea/sense/download.html) e baixe **Atracação** e **Carga** do ano desejado.
+2. Salve como `<ano>atracacao.csv` e `<ano>carga.csv` (ex.: `2015atracacao.csv`).
+3. Abra `ANTAQ.py` e ajuste as duas linhas do topo:
+
+   ```python
+   ANTAQ = "C:/caminho/para/seus/arquivos/"
+   ANO = "2015"
+   ```
+
+4. Execute:
+
+   ```bash
+   python "v1_Data Analysis - ANTAQ/ANTAQ.py"
+   ```
+
+5. Importe o `<ano>ANTAQ.csv` gerado no Power BI (separador `;`, decimal `,`).
+
+</details>
 
 ---
 
-## Principais resultados do artigo
+## 🏆 Resultados
 
-- Entre os complexos portuários, **Itaqui** liderou a carga atracada (23,27 mi t), seguido de **Itaguaí** (5,97 mi t) e **Santos** (5,72 mi t).
-- As maiores pranchas médias foram observadas em **Manaus**, **Porto Velho** e **Itaqui**, com predominância de granel sólido.
-- Na DEA da movimentação de soja, **BRRO013** (Porto Velho, RO) e **BRSFS** (São Francisco do Sul, SC) atingiram **100% de eficiência**, seguidos de BRBA007 (Salvador, 87,37%) e BRIQI (Itaqui, 86,56%). No outro extremo, BRSP004 (Santos, 42,04%) e BRMS011 (Corumbá, 32,37%).
+### Eficiência DEA dos terminais de soja
 
-Detalhes, gráficos e discussão completos estão no [artigo](https://periodicos.unitau.br/exatas/article/view/3908/2409).
+```mermaid
+xychart-beta
+    title "Eficiência DEA por terminal (%)"
+    x-axis ["BRRO013", "BRSFS", "BRBA007", "BRIQI", "BRES001", "BRPA043", "BRAM014", "BRPNG", "BRPA038", "BRSP004", "BRMS011"]
+    y-axis "Eficiência (%)" 0 --> 100
+    bar [100, 100, 87.37, 86.56, 82.13, 79.18, 66.99, 60.22, 50.16, 42.04, 32.37]
+```
+
+| | Terminal | Porto | Eficiência |
+|:---:|---|---|---:|
+| 🥇 | **BRRO013** | Porto Velho (RO) | **100,00%** |
+| 🥇 | **BRSFS** | São Francisco do Sul (SC) | **100,00%** |
+| 🥈 | BRBA007 | Salvador (BA) | 87,37% |
+| 🥉 | BRIQI | Itaqui (MA) | 86,56% |
+| | BRAM014 | Manaus (AM) | 66,99% |
+| | BRPNG | Paranaguá (PR) | 60,22% |
+| | BRPA038 | Belém (PA) | 50,16% |
+| | BRSP004 | Santos (SP) | 42,04% |
+| 🔻 | BRMS011 | Corumbá (MS) | 32,37% |
+
+<sub>Fonte: Pinto et al. (2024), Figura 5. Lista parcial — veja o ranking completo no artigo.</sub>
+
+### 🔍 Destaques
+
+| 📦 Maior carga atracada | ⚡ Maiores pranchas médias | 🧭 Leitura dos resultados |
+|---|---|---|
+| **Itaqui** — 23,27 mi t<br>Itaguaí — 5,97 mi t<br>Santos — 5,72 mi t | **Manaus**, **Porto Velho** e **Itaqui**, com predomínio de granel sólido | Terminais 100% eficientes servem de **referência**; os de nota baixa indicam onde há **espaço para melhorias** de infraestrutura e processos |
+
+> 📄 Gráficos, dashboards e discussão completa estão no [artigo publicado](https://periodicos.unitau.br/exatas/article/view/3908/2409).
 
 ---
 
-## Fonte dos dados
+## 🗄️ Fonte dos dados
 
-Dados públicos da **ANTAQ – Estatístico Aquaviário**: <https://web3.antaq.gov.br/ea/sense/download.html>
-Os arquivos não são versionados neste repositório; a versão 2 os baixa automaticamente.
+Dados abertos da **ANTAQ — Estatístico Aquaviário**: <https://web3.antaq.gov.br/ea/sense/download.html>
 
----
-
-## Autores
-
-- Bruno Domingues Pinto
-- Larissa Roque Aleixo Clemente
-- Pâmela Gomes de Oliveira
-- Pedro Vinicius Souza Lobato
-- Sandy Januário da Mata
-- **Orientador:** Prof. Marcus Vinicius do Nascimento
-
-FATEC São José dos Campos — Prof. Jessen Vidal
+Os arquivos de dados não são versionados aqui (são grandes — mais de 3 milhões de linhas por ano). A versão 2 faz o download automaticamente.
 
 ---
 
-## Como citar
+## 👥 Autores
 
-**APA**
+<table>
+<tr>
+<td align="center">🎓<br><b>Bruno Domingues Pinto</b></td>
+<td align="center">🎓<br><b>Larissa Roque Aleixo Clemente</b></td>
+<td align="center">🎓<br><b>Pâmela Gomes de Oliveira</b></td>
+</tr>
+<tr>
+<td align="center">🎓<br><b>Pedro Vinicius Souza Lobato</b></td>
+<td align="center">🎓<br><b>Sandy Januário da Mata</b></td>
+<td align="center">👨‍🏫<br><b>Prof. Marcus Vinicius do Nascimento</b><br><sub>Orientador</sub></td>
+</tr>
+</table>
+
+<div align="center"><sub>FATEC São José dos Campos — Prof. Jessen Vidal</sub></div>
+
+---
+
+## 📚 Como citar
 
 > Pinto, B. D., Clemente, L. R. A., Oliveira, P. G. de, Lobato, P. V. S., Mata, S. J. da, & Nascimento, M. V. do. (2024). Análise da eficiência operacional em portos brasileiros. *Revista Ciências Exatas, 30*(2). https://doi.org/10.69609/1516-2893.2024.v30.n2.a3908
 
-**BibTeX**
+<details>
+<summary><b>BibTeX</b></summary>
 
 ```bibtex
 @article{pinto2024eficiencia,
@@ -156,3 +447,15 @@ FATEC São José dos Campos — Prof. Jessen Vidal
   url     = {https://periodicos.unitau.br/exatas/article/view/3908}
 }
 ```
+
+</details>
+
+---
+
+<div align="center">
+
+⚓ *Feito com dados abertos, Python e muito café na FATEC São José dos Campos.*
+
+⭐ Se este trabalho foi útil, deixe uma estrela no repositório!
+
+</div>
