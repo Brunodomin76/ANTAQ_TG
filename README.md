@@ -90,8 +90,6 @@ python Main.py
 
 Digite o ano desejado quando solicitado. O ranking é salvo como `Rank de <ano>.csv` na mesma pasta do script.
 
-> ⚠️ `Main.py` importa `from data_processing import process_txt_files`, mas o arquivo se chama `Data_Process.py`. Antes de rodar, ajuste a linha para `from Data_Process import process_txt_files` (ou renomeie o arquivo).
-
 ### Versão 1
 
 1. Baixe no [Estatístico Aquaviário da ANTAQ](https://web3.antaq.gov.br/ea/sense/download.html) os arquivos de **Atracação** e **Carga** do ano desejado e salve-os como `<ano>atracacao.csv` e `<ano>carga.csv`.
